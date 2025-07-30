@@ -23,21 +23,20 @@ Usage:
     )
 """
 
-from .svk_erms import SVKErms
+from . import validation, value_lists
 from .svk_case import SVKCase
-from .svk_record import SVKRecord
+from .svk_erms import SVKErms
 from .svk_extensions import SVKExtensions
-from . import value_lists
-from . import validation
+from .svk_record import SVKRecord
 
 __version__ = "1.0.0"
 __author__ = "Henrik Vitalis"
 
 __all__ = [
-    'SVKErms',
-    'SVKCase',
-    'SVKRecord',
-    'SVKExtensions',
-    'value_lists',
-    'validation'
+    "SVKErms",
+    "SVKCase",
+    "SVKRecord",
+    "SVKExtensions",
+    "value_lists",
+    "validation",
 ]

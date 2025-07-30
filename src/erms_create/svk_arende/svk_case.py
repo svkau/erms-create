@@ -6,12 +6,13 @@ Utökad version av ERMS Aggregation med SVK-specifika funktioner och validering.
 """
 
 from lxml import etree
+
+from ..core import namespaces as ns  # Ändrat från erms_core till core
 from ..core.aggregation import Aggregation  # Ändrat från erms_core till core
-from ..core.utils import add_in_element      # Ändrat från erms_core till core
-from ..core import namespaces as ns         # Ändrat från erms_core till core
+from ..core.utils import add_in_element  # Ändrat från erms_core till core
+from . import value_lists
 from .svk_extensions import SVKExtensions
 from .validation import SVKValidator
-from . import value_lists
 
 
 class SVKCase(Aggregation):
@@ -46,7 +47,9 @@ class SVKCase(Aggregation):
 
         self.set_object_id(case_number)
 
-    def set_archive_creator_info(self, org_number: str, name: str = None, aid: str = None):
+    def set_archive_creator_info(
+        self, org_number: str, name: str = None, aid: str = None
+    ):
         """
         Sätt information om arkivansvarig enligt SVK-krav.
         Antingen org_number eller aid måste anges.
@@ -69,7 +72,9 @@ class SVKCase(Aggregation):
 
         self.set_status(status)
 
-    def add_required_dates(self, opened_date: str, closed_date: str, created_date: str = None):
+    def add_required_dates(
+        self, opened_date: str, closed_date: str, created_date: str = None
+    ):
         """
         Lägg till obligatoriska datum enligt SVK-krav.
 
@@ -83,8 +88,13 @@ class SVKCase(Aggregation):
         self.add_date(opened_date, "opened")
         self.add_date(closed_date, "closed")
 
-    def add_case_agents(self, creator: str = None, responsible_person: str = None,
-                       counterparts: list = None, closing_person: str = None):
+    def add_case_agents(
+        self,
+        creator: str = None,
+        responsible_person: str = None,
+        counterparts: list = None,
+        closing_person: str = None,
+    ):
         """
         Lägg till aktörer för ärendet enligt SVK-mönster.
 
@@ -106,10 +116,13 @@ class SVKCase(Aggregation):
                     self.add_agent("counterpart", counterpart)
                 else:
                     # Förvänta dict med mer info
-                    self.add_agent("counterpart", counterpart.get('name', ''),
-                                 organisation=counterpart.get('organisation'),
-                                 id_number=counterpart.get('id_number'),
-                                 id_type=counterpart.get('id_type'))
+                    self.add_agent(
+                        "counterpart",
+                        counterpart.get("name", ""),
+                        organisation=counterpart.get("organisation"),
+                        id_number=counterpart.get("id_number"),
+                        id_type=counterpart.get("id_type"),
+                    )
 
         if closing_person:
             self.add_agent("other", closing_person, other_agent_type="closing_person")
@@ -120,12 +133,21 @@ class SVKCase(Aggregation):
             self.svk_extensions = SVKExtensions("aggregation")
 
             # Skapa additionalInformation om det inte finns
-            if not hasattr(self, 'additional_information') or self.additional_information is None:
-                self.additional_information = etree.Element(ns.ERMS + "additionalInformation", nsmap=ns.ERMS_NSMAP)
+            if (
+                not hasattr(self, "additional_information")
+                or self.additional_information is None
+            ):
+                self.additional_information = etree.Element(
+                    ns.ERMS + "additionalInformation", nsmap=ns.ERMS_NSMAP
+                )
                 add_in_element(self.element, self.additional_information)
 
             # Skapa additionalXMLData
-            additional_xml = etree.SubElement(self.additional_information, ns.ERMS + "additionalXMLData", nsmap=ns.ERMS_NSMAP)
+            additional_xml = etree.SubElement(
+                self.additional_information,
+                ns.ERMS + "additionalXMLData",
+                nsmap=ns.ERMS_NSMAP,
+            )
             additional_xml.append(self.svk_extensions.root_element)
 
         return self.svk_extensions
@@ -135,34 +157,57 @@ class SVKCase(Aggregation):
         extensions = self.get_svk_extensions()
         extensions.set_initiative(initiative)
 
-    def add_related_project(self, project_name: str, project_id: str, system_id: str = None):
+    def add_related_project(
+        self, project_name: str, project_id: str, system_id: str = None
+    ):
         """Lägg till relaterat projekt"""
         extensions = self.get_svk_extensions()
         related_objects = extensions.get_related_objects()
         related_objects.add_object("project", project_name, project_id, system_id)
 
-    def add_related_property(self, property_name: str, property_id: str, system_id: str = None):
+    def add_related_property(
+        self, property_name: str, property_id: str, system_id: str = None
+    ):
         """Lägg till relaterad fastighet"""
         extensions = self.get_svk_extensions()
         related_objects = extensions.get_related_objects()
         related_objects.add_object("realEstate", property_name, property_id, system_id)
 
-    def add_svk_note(self, note_type: str, note_text: str, creator_name: str,
-                     created_date: str, creator_org: str = None):
+    def add_svk_note(
+        self,
+        note_type: str,
+        note_text: str,
+        creator_name: str,
+        created_date: str,
+        creator_org: str = None,
+    ):
         """Lägg till SVK-anteckning"""
         extensions = self.get_svk_extensions()
         svk_notes = extensions.get_svk_notes()
-        svk_notes.add_note(note_type, note_text, creator_name, created_date, creator_org)
+        svk_notes.add_note(
+            note_type, note_text, creator_name, created_date, creator_org
+        )
 
-    def add_audit_event(self, event_time: str, user: str, scope: str, action: str,
-                       value_before: str = None, value_after: str = None):
+    def add_audit_event(
+        self,
+        event_time: str,
+        user: str,
+        scope: str,
+        action: str,
+        value_before: str = None,
+        value_after: str = None,
+    ):
         """Lägg till händelse i ändringsloggen"""
         extensions = self.get_svk_extensions()
         audit_log = extensions.get_audit_log()
         audit_log.add_event(event_time, user, scope, action, value_before, value_after)
 
-    def add_record_svk(self, document_number: str = None, title: str = None,
-                      record_type: str = "ärendedokument"):
+    def add_record_svk(
+        self,
+        document_number: str = None,
+        title: str = None,
+        record_type: str = "ärendedokument",
+    ):
         """
         Lägg till en SVK-handling till ärendet.
 
@@ -192,8 +237,8 @@ class SVKCase(Aggregation):
         """
         # Samla data för validering
         case_data = {
-            'case_number': self.object_id.text if self.object_id is not None else None,
-            'status': self.status.get('value') if self.status is not None else None,
+            "case_number": self.object_id.text if self.object_id is not None else None,
+            "status": self.status.get("value") if self.status is not None else None,
             # TODO: Lägg till fler fält för validering
         }
 

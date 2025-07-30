@@ -11,7 +11,7 @@ AGGREGATION_TYPE = [
     "caseFile",
     "class",
     "component",
-    "file", 
+    "file",
     "subfile",
     "volume",
     "own_aggregation_definition",
@@ -20,7 +20,7 @@ AGGREGATION_TYPE = [
 # Record physical or digital status
 RECORD_PHYSICAL_OR_DIGITAL = [
     "physical",
-    "digital", 
+    "digital",
     "physical_and_digital",
     "does_not_apply",
 ]
@@ -29,7 +29,7 @@ RECORD_PHYSICAL_OR_DIGITAL = [
 DATE_TYPE = [
     "aggregated",
     "appraisal",
-    "archived", 
+    "archived",
     "archiving",
     "captured",
     "checked_in",
@@ -40,7 +40,7 @@ DATE_TYPE = [
     "created",
     "decision",
     "decision_date",
-    "decision_deadline", 
+    "decision_deadline",
     "decrypted",
     "deleted",
     "destroyed",
@@ -60,7 +60,7 @@ DATE_TYPE = [
     "moved",
     "opened",
     "opening_date",
-    "originated", 
+    "originated",
     "other_signature",
     "ownership_start",
     "prepared",
@@ -76,14 +76,14 @@ DATE_TYPE = [
     "other",
 ]
 
-# Agent types  
+# Agent types
 AGENT_TYPE = [
     "administrator",
     "agent",
     "archiver",
     "authorising_person",
     "borrower",
-    "counterpart", 
+    "counterpart",
     "creator",
     "custodian",
     "deliverer",
@@ -108,7 +108,7 @@ AGENT_TYPE = [
 # Maintenance status
 MAINTENANCE_STATUS = [
     "cancelled",
-    "created", 
+    "created",
     "deleted",
     "derived",
     "new",
@@ -122,7 +122,7 @@ EVENT_TYPE = [
     "created",
     "revised",
     "deleted",
-    "cancelled", 
+    "cancelled",
     "derived",
     "updated",
     "unknown",
@@ -140,7 +140,7 @@ RELATION_TYPE = [
     "part_of",
     "other_format_version",
     "another_format_version_of",
-    "has_version", 
+    "has_version",
     "is_version_of",
     "is_redacted_version_of",
     "has_redacted_version",
@@ -159,7 +159,7 @@ STATUS = [
     "ad_acta",
     "closed",
     "expedited",
-    "initiated", 
+    "initiated",
     "in_progress",
     "obliterated",
     "on_hold",
@@ -173,7 +173,7 @@ DIRECTION_TYPE = [
     "incoming",
     "outgoing",
     "internal_memo_for_follow-up",
-    "internal_memo_without_follow-up", 
+    "internal_memo_without_follow-up",
     "case_draft",
     "other",
 ]
@@ -182,7 +182,7 @@ DIRECTION_TYPE = [
 RESTRICTION_TYPE = [
     "confidential",
     "gdpr",
-    "integrity", 
+    "integrity",
     "other_type",
 ]
 
@@ -202,7 +202,7 @@ ADDRESS_TYPE = [
     "other",
 ]
 
-# Contact types  
+# Contact types
 CONTACT_TYPE = [
     "phonenumber",
     "mobilenumber",

@@ -5,12 +5,14 @@ ERMS Aggregation (Standard)
 Standard ERMS Aggregation implementation.
 """
 
-from lxml import etree
 from uuid import uuid4
-from .utils import add_in_element, validate_value_list
-from .elements import Dates, Agents
+
+from lxml import etree
+
 from . import namespaces as ns
 from . import value_lists
+from .elements import Agents, Dates
+from .utils import add_in_element, validate_value_list
 
 
 class Aggregation:
@@ -18,15 +20,17 @@ class Aggregation:
 
     def __init__(self, type_of_aggregation: str = "caseFile"):
         # Validate aggregation type
-        validate_value_list(type_of_aggregation, value_lists.AGGREGATION_TYPE, "aggregation type")
+        validate_value_list(
+            type_of_aggregation, value_lists.AGGREGATION_TYPE, "aggregation type"
+        )
 
         self.element = etree.Element(
-            ns.ERMS + "aggregation", 
+            ns.ERMS + "aggregation",
             systemIdentifier=str(uuid4()),
-            aggregationType=type_of_aggregation, 
-            nsmap=ns.ERMS_NSMAP
+            aggregationType=type_of_aggregation,
+            nsmap=ns.ERMS_NSMAP,
         )
-        
+
         # Initialize components
         self.object_id = None
         self.extra_id = []
@@ -54,7 +58,9 @@ class Aggregation:
 
     def add_extra_id(self, type_of_id: str, value: str):
         """Add an extra ID"""
-        elm = etree.Element(ns.ERMS + "extraId", extraIdType=type_of_id, nsmap=ns.ERMS_NSMAP)
+        elm = etree.Element(
+            ns.ERMS + "extraId", extraIdType=type_of_id, nsmap=ns.ERMS_NSMAP
+        )
         elm.text = value
         self.extra_id.append(elm)
         add_in_element(self.element, elm)
@@ -81,7 +87,9 @@ class Aggregation:
         """Set status"""
         validate_value_list(value, value_lists.STATUS, "status")
         if self.status is None:
-            self.status = etree.Element(ns.ERMS + "status", value=value, nsmap=ns.ERMS_NSMAP)
+            self.status = etree.Element(
+                ns.ERMS + "status", value=value, nsmap=ns.ERMS_NSMAP
+            )
             add_in_element(self.element, self.status)
 
     def add_agent(self, agent_type: str, name: str, **kwargs):

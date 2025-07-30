@@ -21,8 +21,8 @@ Basic usage:
 """
 
 # Import main classes for convenient access
-from .core import Erms, Control, Aggregation, Record  # Ändrat från erms_core till core
-from .svk_arende import SVKErms, SVKCase, SVKRecord    # Ändrat från erms_svk_arende
+from .core import Aggregation, Control, Erms, Record  # Ändrat från erms_core till core
+from .svk_arende import SVKCase, SVKErms, SVKRecord  # Ändrat från erms_svk_arende
 
 # Version info
 __version__ = "1.0.0"
@@ -35,19 +35,19 @@ __all__ = [
     "Control",
     "Aggregation",
     "Record",
-
     # SVK extensions
     "SVKErms",
     "SVKCase",
     "SVKRecord",
-
     # Version info
     "__version__",
 ]
 
+
 # Convenience imports for common use cases
-def create_simple_case(case_number: str, title: str, archive_creator: str,
-                      org_number: str, **kwargs):
+def create_simple_case(
+    case_number: str, title: str, archive_creator: str, org_number: str, **kwargs
+):
     """
     Convenience function to quickly create a simple case.
 
@@ -76,9 +76,10 @@ def create_simple_case(case_number: str, title: str, archive_creator: str,
         title=title,
         archive_creator=archive_creator,
         org_number=org_number,
-        **kwargs
+        **kwargs,
     )
     return erms, case
+
 
 # Add convenience function to exports
 __all__.append("create_simple_case")

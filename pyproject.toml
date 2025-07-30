@@ -7,7 +7,7 @@ name = "erms-create"
 version = "1.0.0"
 description = "Python library for creating ERMS XML documents according to Church of Sweden specifications"
 authors = [
-    {name = "Henrik Vitalis", email = "your-email@example.com"}
+    {name = "Henrik Vitalis", email = "henrik.vitalis@vitalibus.se"}
 ]
 dependencies = [
     "lxml>=4.9.0",
@@ -109,3 +109,11 @@ strict_equality = true
 [[tool.mypy.overrides]]
 module = "lxml.*"
 ignore_missing_imports = true
+
+[dependency-groups]
+dev = [
+    "black>=24.8.0",
+    "isort>=5.13.2",
+    "mypy>=1.14.1",
+    "types-lxml>=2025.3.30",
+]

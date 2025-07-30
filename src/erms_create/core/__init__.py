@@ -16,25 +16,25 @@ Usage:
     record.set_title("My Document")
 """
 
-from .erms import Erms
-from .control import Control
-from .aggregation import Aggregation
-from .record import Record
-from .elements import Dates, Agents, Agent
 from . import namespaces as ns
 from . import value_lists
+from .aggregation import Aggregation
+from .control import Control
+from .elements import Agent, Agents, Dates
+from .erms import Erms
+from .record import Record
 
 __version__ = "1.0.0"
 __author__ = "Henrik Vitalis"
 
 __all__ = [
-    'Erms',
-    'Control',
-    'Aggregation',
-    'Record',
-    'Dates',
-    'Agents',
-    'Agent',
-    'ns',
-    'value_lists'
+    "Erms",
+    "Control",
+    "Aggregation",
+    "Record",
+    "Dates",
+    "Agents",
+    "Agent",
+    "ns",
+    "value_lists",
 ]

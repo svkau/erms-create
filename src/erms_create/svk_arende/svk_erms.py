@@ -6,11 +6,12 @@ Utökad version av ERMS med SVK-specifika funktioner och convenience-metoder.
 """
 
 from datetime import datetime
-from ..core.erms import Erms  # Ändrat från erms_core till core
+
 from ..core.control import Control  # Ändrat från erms_core till core
+from ..core.erms import Erms  # Ändrat från erms_core till core
+from . import value_lists
 from .svk_case import SVKCase
 from .validation import SVKValidator, validate_complete_erms_document
-from . import value_lists
 
 
 class SVKErms(Erms):
@@ -38,12 +39,17 @@ class SVKErms(Erms):
             date_time=datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
             agent_name="erms-svk-arende",
             agent_type="deliverer",
-            organisation="Svenska kyrkan"
+            organisation="Svenska kyrkan",
         )
 
-    def setup_control_info(self, archive_creator: str, org_number: str = None,
-                          aid: str = None, case_number: str = None,
-                          classification_schema: str = "KlaSL2016_1.0"):
+    def setup_control_info(
+        self,
+        archive_creator: str,
+        org_number: str = None,
+        aid: str = None,
+        case_number: str = None,
+        classification_schema: str = "KlaSL2016_1.0",
+    ):
         """
         Konfigurera control-information enligt SVK-krav.
 
@@ -59,7 +65,9 @@ class SVKErms(Erms):
             raise ValueError(f"Ogiltigt organisationsnummer: {org_number}")
 
         if not self.validator.validate_classification_schema(classification_schema):
-            raise ValueError(f"Ogiltig klassificeringsstruktur: {classification_schema}")
+            raise ValueError(
+                f"Ogiltig klassificeringsstruktur: {classification_schema}"
+            )
 
         # Lägg till obligatoriska identifikationer
         self.control.add_identification(archive_creator, "arkivbildare")
@@ -82,15 +90,26 @@ class SVKErms(Erms):
         # Konfigurera maintenance agency
         if org_number:
             self.control.maintenance_information.maintenance_agency.set_agency_code(
-                org_number, "organisationsnummer")
+                org_number, "organisationsnummer"
+            )
         elif aid:
             self.control.maintenance_information.maintenance_agency.set_agency_code(
-                aid, "aid")
+                aid, "aid"
+            )
 
-        self.control.maintenance_information.maintenance_agency.add_agency_name(archive_creator)
+        self.control.maintenance_information.maintenance_agency.add_agency_name(
+            archive_creator
+        )
 
-    def add_case(self, case_number: str, title: str, archive_creator: str = None,
-                org_number: str = None, aid: str = None, **kwargs) -> SVKCase:
+    def add_case(
+        self,
+        case_number: str,
+        title: str,
+        archive_creator: str = None,
+        org_number: str = None,
+        aid: str = None,
+        **kwargs,
+    ) -> SVKCase:
         """
         Lägg till ett ärende med SVK-validering.
 
@@ -121,10 +140,18 @@ class SVKErms(Erms):
 
         return case
 
-    def create_simple_case(self, case_number: str, title: str, archive_creator: str,
-                          org_number: str, opened_date: str = None, closed_date: str = None,
-                          status: str = "closed", creator: str = None,
-                          responsible_person: str = None) -> SVKCase:
+    def create_simple_case(
+        self,
+        case_number: str,
+        title: str,
+        archive_creator: str,
+        org_number: str,
+        opened_date: str = None,
+        closed_date: str = None,
+        status: str = "closed",
+        creator: str = None,
+        responsible_person: str = None,
+    ) -> SVKCase:
         """
         Skapa ett enkelt, komplett ärende med minimala uppgifter.
 
@@ -162,7 +189,9 @@ class SVKErms(Erms):
 
         return case
 
-    def validate(self, use_schematron: bool = False, schematron_file: str = None) -> dict:
+    def validate(
+        self, use_schematron: bool = False, schematron_file: str = None
+    ) -> dict:
         """
         Validera hela ERMS-dokumentet.
 
@@ -178,10 +207,16 @@ class SVKErms(Erms):
 
         # Utför validering
         return validate_complete_erms_document(
-            xml_content, use_schematron, schematron_file)
+            xml_content, use_schematron, schematron_file
+        )
 
-    def save_with_validation(self, filename: str, validate_before_save: bool = True,
-                           use_schematron: bool = False, schematron_file: str = None):
+    def save_with_validation(
+        self,
+        filename: str,
+        validate_before_save: bool = True,
+        use_schematron: bool = False,
+        schematron_file: str = None,
+    ):
         """
         Spara ERMS-fil med optional validering.
 
@@ -196,9 +231,9 @@ class SVKErms(Erms):
         """
         if validate_before_save:
             validation_result = self.validate(use_schematron, schematron_file)
-            if not validation_result['valid']:
+            if not validation_result["valid"]:
                 error_msg = f"Validering misslyckades:\n"
-                for error in validation_result['errors']:
+                for error in validation_result["errors"]:
                     error_msg += f"- {error.get('message', str(error))}\n"
                 raise ValueError(error_msg)
 
@@ -212,32 +247,26 @@ class SVKErms(Erms):
         Returns:
             Dict med statistik
         """
-        stats = {
-            'cases': 0,
-            'records': 0,
-            'agents': 0,
-            'dates': 0,
-            'svk_extensions': 0
-        }
+        stats = {"cases": 0, "records": 0, "agents": 0, "dates": 0, "svk_extensions": 0}
 
         # Räkna genom XML-trädet
-        for aggregation in self.element.findall('.//aggregation'):
-            stats['cases'] += 1
+        for aggregation in self.element.findall(".//aggregation"):
+            stats["cases"] += 1
 
             # Räkna records
-            for record in aggregation.findall('.//record'):
-                stats['records'] += 1
+            for record in aggregation.findall(".//record"):
+                stats["records"] += 1
 
             # Räkna agents
-            for agent in aggregation.findall('.//agent'):
-                stats['agents'] += 1
+            for agent in aggregation.findall(".//agent"):
+                stats["agents"] += 1
 
             # Räkna dates
-            for date in aggregation.findall('.//date'):
-                stats['dates'] += 1
+            for date in aggregation.findall(".//date"):
+                stats["dates"] += 1
 
             # Räkna SVK-tillägg
-            if aggregation.find('.//additionalXMLData') is not None:
-                stats['svk_extensions'] += 1
+            if aggregation.find(".//additionalXMLData") is not None:
+                stats["svk_extensions"] += 1
 
         return stats

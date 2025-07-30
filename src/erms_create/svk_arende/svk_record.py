@@ -6,12 +6,13 @@ Utökad version av ERMS Record med SVK-specifika funktioner.
 """
 
 from lxml import etree
-from ..core.record import Record              # Ändrat från erms_core till core
-from ..core.utils import add_in_element       # Ändrat från erms_core till core
-from ..core import namespaces as ns          # Ändrat från erms_core till core
+
+from ..core import namespaces as ns  # Ändrat från erms_core till core
+from ..core.record import Record  # Ändrat från erms_core till core
+from ..core.utils import add_in_element  # Ändrat från erms_core till core
+from . import value_lists
 from .svk_extensions import SVKExtensions
 from .validation import SVKValidator
-from . import value_lists
 
 
 class SVKRecord(Record):
@@ -20,7 +21,9 @@ class SVKRecord(Record):
     Bygger på standard ERMS Record och lägger till SVK-funktionalitet.
     """
 
-    def __init__(self, record_type: str = "ärendedokument", physical_or_digital: str = "digital"):
+    def __init__(
+        self, record_type: str = "ärendedokument", physical_or_digital: str = "digital"
+    ):
         # Validera SVK-specifika värden
         if record_type and record_type not in value_lists.RECORD_TYPE_SVK:
             raise ValueError(f"Invalid SVK record type: {record_type}")
@@ -69,11 +72,18 @@ class SVKRecord(Record):
         if other_direction:
             attributes["otherDirectionDefinition"] = other_direction
 
-        self.direction = etree.Element(ns.ERMS + "direction", attributes, nsmap=ns.ERMS_NSMAP)
+        self.direction = etree.Element(
+            ns.ERMS + "direction", attributes, nsmap=ns.ERMS_NSMAP
+        )
         add_in_element(self.element, self.direction)
 
-    def add_required_dates(self, created_date: str, originated_date: str,
-                          received_date: str = None, expedited_date: str = None):
+    def add_required_dates(
+        self,
+        created_date: str,
+        originated_date: str,
+        received_date: str = None,
+        expedited_date: str = None,
+    ):
         """
         Lägg till obligatoriska datum enligt SVK-krav.
 
@@ -91,8 +101,13 @@ class SVKRecord(Record):
         if expedited_date:
             self.add_date(expedited_date, "expedited")
 
-    def add_document_agents(self, creator: str = None, responsible_person: str = None,
-                          sender: str = None, receiver: str = None):
+    def add_document_agents(
+        self,
+        creator: str = None,
+        responsible_person: str = None,
+        sender: str = None,
+        receiver: str = None,
+    ):
         """
         Lägg till aktörer för handlingen enligt SVK-mönster.
 
@@ -120,26 +135,49 @@ class SVKRecord(Record):
             self.svk_extensions = SVKExtensions("record")
 
             # Skapa additionalInformation om det inte finns
-            if not hasattr(self, 'additional_information') or self.additional_information is None:
-                self.additional_information = etree.Element(ns.ERMS + "additionalInformation", nsmap=ns.ERMS_NSMAP)
+            if (
+                not hasattr(self, "additional_information")
+                or self.additional_information is None
+            ):
+                self.additional_information = etree.Element(
+                    ns.ERMS + "additionalInformation", nsmap=ns.ERMS_NSMAP
+                )
                 add_in_element(self.element, self.additional_information)
 
             # Skapa additionalXMLData
-            additional_xml = etree.SubElement(self.additional_information, ns.ERMS + "additionalXMLData", nsmap=ns.ERMS_NSMAP)
+            additional_xml = etree.SubElement(
+                self.additional_information,
+                ns.ERMS + "additionalXMLData",
+                nsmap=ns.ERMS_NSMAP,
+            )
             additional_xml.append(self.svk_extensions.root_element)
 
         return self.svk_extensions
 
-    def add_svk_note(self, note_type: str, note_text: str, creator_name: str,
-                     created_date: str, creator_org: str = None):
+    def add_svk_note(
+        self,
+        note_type: str,
+        note_text: str,
+        creator_name: str,
+        created_date: str,
+        creator_org: str = None,
+    ):
         """Lägg till SVK-anteckning"""
         extensions = self.get_svk_extensions()
         svk_notes = extensions.get_svk_notes()
-        svk_notes.add_note(note_type, note_text, creator_name, created_date, creator_org)
+        svk_notes.add_note(
+            note_type, note_text, creator_name, created_date, creator_org
+        )
 
-    def add_contract_info(self, agreement_type: str, external_ref: str = None,
-                         call_off_value: int = None, contract_value: int = None,
-                         start_date: str = None, end_date: str = None):
+    def add_contract_info(
+        self,
+        agreement_type: str,
+        external_ref: str = None,
+        call_off_value: int = None,
+        contract_value: int = None,
+        start_date: str = None,
+        end_date: str = None,
+    ):
         """Lägg till avtalsinformation (för avtalsdokument)"""
         extensions = self.get_svk_extensions()
         contract_info = extensions.get_contract_info()
@@ -157,9 +195,15 @@ class SVKRecord(Record):
         if end_date:
             contract_info.add_date(end_date, "end")
 
-    def add_svk_appendix(self, name: str, path: str, file_format: str,
-                        description: str = None, version_number: int = None,
-                        variant: str = "preservation"):
+    def add_svk_appendix(
+        self,
+        name: str,
+        path: str,
+        file_format: str,
+        description: str = None,
+        version_number: int = None,
+        variant: str = "preservation",
+    ):
         """
         Lägg till bifogad fil enligt SVK-struktur.
 
@@ -178,11 +222,7 @@ class SVKRecord(Record):
         appendix_elm = etree.SubElement(extensions.element, "svkAppendix")
 
         # Grundläggande appendix-info
-        appendix_attrs = {
-            "name": name,
-            "path": path,
-            "fileFormat": file_format
-        }
+        appendix_attrs = {"name": name, "path": path, "fileFormat": file_format}
         if description:
             appendix_attrs["description"] = description
 
@@ -207,10 +247,16 @@ class SVKRecord(Record):
         """
         # Samla data för validering
         record_data = {
-            'document_number': self.object_id.text if self.object_id is not None else None,
-            'record_type': self.element.get('recordType'),
-            'status': self.status.get('value') if self.status is not None else None,
-            'direction': self.direction.get('directionDefinition') if self.direction is not None else None,
+            "document_number": (
+                self.object_id.text if self.object_id is not None else None
+            ),
+            "record_type": self.element.get("recordType"),
+            "status": self.status.get("value") if self.status is not None else None,
+            "direction": (
+                self.direction.get("directionDefinition")
+                if self.direction is not None
+                else None
+            ),
             # TODO: Lägg till fler fält för validering
         }
 

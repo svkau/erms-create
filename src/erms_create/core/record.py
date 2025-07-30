@@ -5,12 +5,14 @@ ERMS Record (Standard)
 Standard ERMS Record implementation.
 """
 
-from lxml import etree
 from uuid import uuid4
-from .utils import add_in_element, validate_value_list
-from .elements import Dates, Agents
+
+from lxml import etree
+
 from . import namespaces as ns
 from . import value_lists
+from .elements import Agents, Dates
+from .utils import add_in_element, validate_value_list
 
 
 class Record:
@@ -18,16 +20,21 @@ class Record:
 
     def __init__(self, record_type: str = None, physical_or_digital: str = None):
         attributes = {"systemIdentifier": str(uuid4())}
-        
+
         if record_type is not None:
             attributes["recordType"] = record_type
         if physical_or_digital is not None:
-            validate_value_list(physical_or_digital, value_lists.RECORD_PHYSICAL_OR_DIGITAL, 
-                              "record physical or digital")
+            validate_value_list(
+                physical_or_digital,
+                value_lists.RECORD_PHYSICAL_OR_DIGITAL,
+                "record physical or digital",
+            )
             attributes["recordPhysicalOrDigital"] = physical_or_digital
 
-        self.element = etree.Element(ns.ERMS + "record", attributes, nsmap=ns.ERMS_NSMAP)
-        
+        self.element = etree.Element(
+            ns.ERMS + "record", attributes, nsmap=ns.ERMS_NSMAP
+        )
+
         # Initialize components
         self.object_id = None
         self.extra_id = []
@@ -56,13 +63,17 @@ class Record:
         """Set status"""
         validate_value_list(value, value_lists.STATUS, "status")
         if self.status is None:
-            self.status = etree.Element(ns.ERMS + "status", value=value, nsmap=ns.ERMS_NSMAP)
+            self.status = etree.Element(
+                ns.ERMS + "status", value=value, nsmap=ns.ERMS_NSMAP
+            )
             add_in_element(self.element, self.status)
 
     def set_running_number(self, value: int):
         """Set running number"""
         if self.running_number is None:
-            self.running_number = etree.Element(ns.ERMS + "runningNumber", nsmap=ns.ERMS_NSMAP)
+            self.running_number = etree.Element(
+                ns.ERMS + "runningNumber", nsmap=ns.ERMS_NSMAP
+            )
             self.running_number.text = str(value)
             add_in_element(self.element, self.running_number)
 

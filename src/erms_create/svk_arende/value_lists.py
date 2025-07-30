@@ -14,7 +14,7 @@ IDENTIFICATION_TYPE = [
     "ärendenummer",  # Ärendets beteckning (t.ex. F 2020-0435)
 ]
 
-# Värdelista 2 - Klassificeringsstruktur  
+# Värdelista 2 - Klassificeringsstruktur
 CLASSIFICATION_SCHEMA = [
     "KlaSL2016_1.0",  # Klassificeringsstruktur för lokal nivå 1.0
     "KlaSN2018_1.0",  # Klassificeringsstruktur för nationell nivå 1.0
@@ -55,7 +55,7 @@ INITIATIVE = [
 # Värdelista 10 - Typ av anteckning
 NOTE_TYPE = [
     "arkivanteckning",
-    "generell anteckning", 
+    "generell anteckning",
     "intern anteckning",
     "expedieringsanteckning",
     "chattanteckning",
@@ -99,7 +99,7 @@ AUDIT_SCOPE = [
 # Värdelista 12 - Åtgärd
 AUDIT_ACTION = [
     "create",
-    "read", 
+    "read",
     "update",
     "delete",
 ]
@@ -185,31 +185,63 @@ DATE_TYPE_SVK = [
 # Kombinerade listor (ERMS + SVK tillägg)
 ALL_AGENT_TYPES = [
     # Standard ERMS agent types
-    "administrator", "agent", "archiver", "authorising_person", "borrower",
-    "counterpart", "creator", "custodian", "deliverer", "dispatcher", "editor",
-    "ipp_owner", "main_signatory", "mover", "opening_person", "other_signatory",
-    "owner", "reader", "recipient", "receiver", "relocator", "responsible_person",
-    "sender", "user", "other",
+    "administrator",
+    "agent",
+    "archiver",
+    "authorising_person",
+    "borrower",
+    "counterpart",
+    "creator",
+    "custodian",
+    "deliverer",
+    "dispatcher",
+    "editor",
+    "ipp_owner",
+    "main_signatory",
+    "mover",
+    "opening_person",
+    "other_signatory",
+    "owner",
+    "reader",
+    "recipient",
+    "receiver",
+    "relocator",
+    "responsible_person",
+    "sender",
+    "user",
+    "other",
     # SVK extensions (används med otherAgentType)
 ] + AGENT_TYPE_EXTENSIONS
+
 
 # Valideringsfunktioner
 def validate_org_number(org_number: str) -> bool:
     """Validera att organisationsnummer har rätt format (10 siffror)"""
-    return isinstance(org_number, str) and len(org_number) == 10 and org_number.isdigit()
+    return (
+        isinstance(org_number, str) and len(org_number) == 10 and org_number.isdigit()
+    )
+
 
 def validate_person_number(person_number: str) -> bool:
     """Validera att personnummer har rätt format (12 siffror)"""
-    return isinstance(person_number, str) and len(person_number) == 12 and person_number.isdigit()
+    return (
+        isinstance(person_number, str)
+        and len(person_number) == 12
+        and person_number.isdigit()
+    )
+
 
 def validate_case_number(case_number: str) -> bool:
     """Validera ärendenummer format: [diariekod] [årtal]-[löpnummer]"""
     import re
-    pattern = r'^[A-Ö]+ \d{4}-\d{4}$'
+
+    pattern = r"^[A-Ö]+ \d{4}-\d{4}$"
     return bool(re.match(pattern, case_number))
+
 
 def validate_document_number(doc_number: str) -> bool:
     """Validera dokumentnummer format: [ärendenummer]:[löpnummer]"""
     import re
-    pattern = r'^[A-Ö]+ \d{4}-\d{4}:[1-9][0-9]*$'
+
+    pattern = r"^[A-Ö]+ \d{4}-\d{4}:[1-9][0-9]*$"
     return bool(re.match(pattern, doc_number))

@@ -3,12 +3,13 @@ Utility functions for ERMS Core
 """
 
 from lxml import etree
+
 from . import namespaces as ns
 
 # Element ordering for correct XML structure
 CONTROL_SORT_ORDER = [
     ns.ERMS + "identification",
-    ns.ERMS + "informationClass", 
+    ns.ERMS + "informationClass",
     ns.ERMS + "classificationSchema",
     ns.ERMS + "securityClass",
     ns.ERMS + "dates",
@@ -92,18 +93,18 @@ RESTRICTION_SORT_ORDER = [
     ns.ERMS + "informationClass",
     ns.ERMS + "securityClass",
     ns.ERMS + "dates",
-    ns.ERMS + "duration"
+    ns.ERMS + "duration",
 ]
 
 
 def add_in_element(element: etree.Element, element_to_add: etree.Element):
     """
     Add an element to the correct position according to ERMS element ordering.
-    
+
     Args:
         element: Parent element to add to
         element_to_add: Child element to add
-        
+
     Raises:
         ValueError: If element type is not supported for ordering
     """
@@ -159,35 +160,39 @@ def add_in_element(element: etree.Element, element_to_add: etree.Element):
 def validate_value_list(value: str, valid_values: list, context: str = "value") -> None:
     """
     Validate that a value is in a list of valid values.
-    
+
     Args:
         value: Value to validate
         valid_values: List of acceptable values
         context: Description of what is being validated (for error messages)
-        
+
     Raises:
         ValueError: If value is not in valid_values
     """
     if value not in valid_values:
-        raise ValueError(f"Invalid {context}: '{value}'. Must be one of: {', '.join(valid_values)}")
+        raise ValueError(
+            f"Invalid {context}: '{value}'. Must be one of: {', '.join(valid_values)}"
+        )
 
 
-def create_element_with_text(tag: str, text: str, nsmap: dict = None, **attributes) -> etree.Element:
+def create_element_with_text(
+    tag: str, text: str, nsmap: dict = None, **attributes
+) -> etree.Element:
     """
     Create an XML element with text content and optional attributes.
-    
+
     Args:
         tag: Element tag name (including namespace)
         text: Text content
         nsmap: Namespace map
         **attributes: Element attributes
-        
+
     Returns:
         etree.Element: Created element
     """
     if nsmap is None:
         nsmap = ns.ERMS_NSMAP
-        
+
     element = etree.Element(tag, attributes, nsmap=nsmap)
     element.text = text
     return element
